@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8d2dcc1339063c3408161c1cb6dc0287
+guid: f42da1160b67a9e45b6808ac23037add
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4057769311156328370
-    second: imagem_2026-12-21_163205506 (1)_0
+      213: 4989708251766280082
+    second: meteorBrown_big4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: imagem_2026-12-21_163205506 (1)_0
+      name: meteorBrown_big4_0
       rect:
         serializedVersion: 2
-        x: 54
-        y: 39
-        width: 405
-        height: 407
+        x: 0
+        y: 0
+        width: 98
+        height: 96
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2b754f380b7105830800000000000000
-      internalID: 4057769311156328370
+      spriteID: 29f4d57e7310f3540800000000000000
+      internalID: 4989708251766280082
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      imagem_2026-12-21_163205506 (1)_0: 4057769311156328370
+      meteorBrown_big4_0: 4989708251766280082
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
