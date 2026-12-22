@@ -15,9 +15,7 @@ Baixe o .rar em Releases, extraia tudo e abra o arquivo "jogo de nave teste 2D.e
 ## Créditos
 - Imagens: algumas geradas com IA (Geradas com PixelLab e ChatGPT)
 - Imagens dos Meteoros são do Site Kenney.nl
-- Sons:
- - [playlist do YouTube](https://www.youtube.com/watch?v=vYjdXgf3Zuo&list=PLW_omwEM1aidjQ24bMkZYium7aKe_qsKP)
- - [Musica] (https://www.youtube.com/watch?v=goqKB0X3rqM)
+- Sons:[playlist do YouTube](https://www.youtube.com/watch?v=vYjdXgf3Zuo&list=PLW_omwEM1aidjQ24bMkZYium7aKe_qsKP)[Musica](https://www.youtube.com/watch?v=goqKB0X3rqM)
 - Explosões: [Celestial SFX](https://www.youtube.com/watch?v=YRex1Udiybs)
 
 ## Em desenvolvimento
