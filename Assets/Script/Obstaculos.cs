@@ -3,6 +3,9 @@ using UnityEngine;
 public class Obstaculos : MonoBehaviour
 {
     
+    public float speedMultiplier = 2f;
+    private float TimePassed = 0f;
+    private float interval = 10f;
     public float minSize = 0.5f;
     public float maxSize = 2.0f;
     public float minSpeed = 100f;
@@ -30,7 +33,13 @@ public class Obstaculos : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        TimePassed += Time.deltaTime;
         
+        if (TimePassed >= interval)
+        {
+            TimePassed = 0f;
+            rb.linearVelocity *= speedMultiplier;
+        }
     }
 
     void OnCollisionEnter2D(Collision2D collision)
