@@ -4,8 +4,7 @@ using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
 public class ControledoPlayer : MonoBehaviour
-{   
-
+{
     private float elapsedTime = 0f;
     private float score = 0f;
     public float scoreMultiplier = 10f;
@@ -13,115 +12,134 @@ public class ControledoPlayer : MonoBehaviour
     public float maxSpeed = 5f;
     Rigidbody2D rb;
     public UIDocument uiDocument;
-    public GameObject BoosterFlame;
     private Label scoreText;
     private Button restartButton;
     private Button exitButton;
     private Label HighScoreLabel;
     public GameObject DeathEffect;
     public SpriteRenderer shipRenderer;
-    public Sprite[] directionSprites = new Sprite[8]; // Array to hold the 8 direction sprites
-    public AudioSource audioSource; // Reference to the AudioSource component
-    public AudioClip deathSound; // Reference to the death sound clip
+    public Sprite[] directionSprites = new Sprite[8]; // os 8 sprites de direção
+    public AudioSource audioSource;
+    public AudioClip deathSound;
+    private bool usarWASD;
+    private bool propulsorLigado;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-   void Start()
-{
-    rb = GetComponent<Rigidbody2D>();
-    var root = uiDocument.rootVisualElement;
-    scoreText = uiDocument.rootVisualElement.Q<Label>("ScoreLabel");
-    restartButton = uiDocument.rootVisualElement.Q<Button>("RestartButton");
-    exitButton = uiDocument.rootVisualElement.Q<Button>("VoltarMenuButton");
-    HighScoreLabel = uiDocument.rootVisualElement.Q<Label>("HighScoreLabel");
-    exitButton.style.visibility = Visibility.Hidden; // Hide the exit button initially
-    restartButton.style.visibility = Visibility.Hidden; // Hide the restart button initially
-    restartButton.clicked += RestartGame; // Add the RestartGame method to the button's click event
-    HighScoreLabel.style.visibility = Visibility.Hidden; // Hide the high score label initially
-}
-
-void Update()
-{
-    UpdateScore();
-    MovePlayer();
-
-    if (score > PlayerPrefs.GetInt("HighScore", 0))
+    void Start()
     {
-        PlayerPrefs.SetInt("HighScore", Mathf.FloorToInt(score));
-    }
-}
+        AudioListener.volume = PlayerPrefs.GetFloat("Volume", 1f);   // volume escolhido no menu
+        usarWASD = PlayerPrefs.GetInt("Controles", 0) == 1;          // 0 = Mouse, 1 = WASD
+        rb = GetComponent<Rigidbody2D>();
 
-void UpdateScore()
-{
-    elapsedTime += Time.deltaTime;
-    score = Mathf.FloorToInt(elapsedTime * scoreMultiplier);
-    scoreText.text = "Score: " + score;
-    HighScoreLabel.text = "High Score: \n" + PlayerPrefs.GetInt("HighScore", 0);
-}
+        var root = uiDocument.rootVisualElement;
+        scoreText = root.Q<Label>("ScoreLabel");
+        restartButton = root.Q<Button>("RestartButton");
+        exitButton = root.Q<Button>("VoltarMenuButton");
+        HighScoreLabel = root.Q<Label>("HighScoreLabel");
 
-void MovePlayer()
-{
-    if (Mouse.current.leftButton.wasPressedThisFrame)
-    {
-        BoosterFlame.SetActive(true);
-        audioSource.Play();
-    }
-    else if (Mouse.current.leftButton.wasReleasedThisFrame)
-    {
-        BoosterFlame.SetActive(false);
-        audioSource.Stop();
+        exitButton.style.visibility = Visibility.Hidden;
+        restartButton.style.visibility = Visibility.Hidden;
+        HighScoreLabel.style.visibility = Visibility.Hidden;
+
+        restartButton.clicked += RestartGame;
+        exitButton.clicked += () => SceneManager.LoadScene("Menu Principal");
     }
 
-    if (Mouse.current.leftButton.isPressed)
+    void Update()
     {
-        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
-        Vector2 direction = (mousePos - transform.position).normalized;
+        UpdateScore();
+        MovePlayer();
 
-        if (direction.sqrMagnitude > 0.001f)
+        if (score > PlayerPrefs.GetInt("HighScore", 0))
+        {
+            PlayerPrefs.SetInt("HighScore", Mathf.FloorToInt(score));
+        }
+    }
+
+    void UpdateScore()
+    {
+        elapsedTime += Time.deltaTime;
+        score = Mathf.FloorToInt(elapsedTime * scoreMultiplier);
+        scoreText.text = "Score: " + score;
+        HighScoreLabel.text = "High Score: \n" + PlayerPrefs.GetInt("HighScore", 0);
+    }
+
+    void MovePlayer()
+    {
+        Vector2 direction = Vector2.zero;
+        bool acelerando;
+
+        if (usarWASD)
+        {
+            var k = Keyboard.current;
+            if (k != null)
+            {
+                if (k.wKey.isPressed || k.upArrowKey.isPressed) direction.y += 1;
+                if (k.sKey.isPressed || k.downArrowKey.isPressed) direction.y -= 1;
+                if (k.dKey.isPressed || k.rightArrowKey.isPressed) direction.x += 1;
+                if (k.aKey.isPressed || k.leftArrowKey.isPressed) direction.x -= 1;
+            }
+            direction = direction.normalized;
+            acelerando = direction != Vector2.zero;
+        }
+        else
+        {
+            acelerando = Mouse.current.leftButton.isPressed;
+            if (acelerando)
+            {
+                Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.value);
+                direction = (mousePos - transform.position).normalized;
+            }
+        }
+
+        AtualizarPropulsor(acelerando);
+
+        if (acelerando && direction.sqrMagnitude > 0.001f)
         {
             UpdateShipSprite(direction);
             rb.AddForce(direction * thrustForce);
         }
+
+        if (rb.linearVelocity.magnitude > maxSpeed)
+        {
+            rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+        }
     }
 
-    if (rb.linearVelocity.magnitude > maxSpeed)
+    // Só liga ou desliga o som quando o estado muda
+    void AtualizarPropulsor(bool ligado)
     {
-        rb.linearVelocity = rb.linearVelocity.normalized * maxSpeed;
+        if (ligado == propulsorLigado) return;
+
+        propulsorLigado = ligado;
+        if (ligado) audioSource.Play();
+        else audioSource.Stop();
     }
-}
 
-void UpdateShipSprite(Vector2 direction)
-{
-    float angle = Vector2.SignedAngle(Vector2.up, direction); // Calculate the angle between the up vector and the direction vector
-
-    int index = Mathf.RoundToInt(-angle / 45f); // Calculate the index based on the angle (8 directions)
-
-    index = (index % 8 + 8) % 8; // Ensure index is between 0 and 7
-
-    shipRenderer.sprite = directionSprites[index]; //Trade Sprite
-
-}
-
-void OnCollisionEnter2D(Collision2D collision)
-{
-    Instantiate(DeathEffect, transform.position, transform.rotation);
-    AudioSource.PlayClipAtPoint(deathSound, transform.position); // Play the death sound at the player's position
-    Destroy(gameObject);
-    restartButton.style.visibility = Visibility.Visible; // Show the restart button when the player dies
-    HighScoreLabel.style.visibility = Visibility.Visible; // Show the high score label when the player dies
-    exitButton.style.visibility = Visibility.Visible; // Show the exit button when the player dies
-
-    exitButton.clicked += () =>
+    void UpdateShipSprite(Vector2 direction)
     {
-        SceneManager.LoadScene("Menu Principal");
-    };
-}
+        float angle = Vector2.SignedAngle(Vector2.up, direction);
+        int index = Mathf.RoundToInt(-angle / 45f);   // 8 direções
+        index = (index % 8 + 8) % 8;                  // garante de 0 a 7
+        shipRenderer.sprite = directionSprites[index];
+    }
 
-void RestartGame()
-{
-    SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (PlayerPrefs.GetInt("ReduzirEfeitos", 0) == 0)
+            Instantiate(DeathEffect, transform.position, transform.rotation);
 
-}
+        AudioSource.PlayClipAtPoint(deathSound, transform.position);
+        PlayerPrefs.Save(); // garante que o recorde foi gravado
 
+        restartButton.style.visibility = Visibility.Visible;
+        HighScoreLabel.style.visibility = Visibility.Visible;
+        exitButton.style.visibility = Visibility.Visible;
 
+        Destroy(gameObject);
+    }
 
+    void RestartGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
 }
