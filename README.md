@@ -4,9 +4,10 @@ Jogo 2D em que você desvia de meteoros e marca pontos.
 Feito na Unity 6, em C#, a partir de um tutorial do Unity Learn
 
 ## Como Jogar
-Baixe o .rar em Releases, extraia tudo e abra o arquivo "jogo de nave teste 2D.exe" 
+Baixe o .rar em Releases, extraia tudo e abra o arquivo "Vortexion.exe" 
 
 ## Versões
+- v0.3: Menu de Configurações interativo
 - v0.2: Vortexion, com Menu Principal interativo
  - Menu Principal (Funciona "Sair do Jogo" e "Modo Infinito")
  - Modo Infinito agora possui HighScore e Botão para voltar ao Menu Principal   
@@ -21,4 +22,4 @@ Baixe o .rar em Releases, extraia tudo e abra o arquivo "jogo de nave teste 2D.e
 - Explosões: [Celestial SFX](https://www.youtube.com/watch?v=YRex1Udiybs)
 
 ## Em desenvolvimento
-Configurações e modo história.
+Modo história.
